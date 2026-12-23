@@ -24,7 +24,7 @@ import {
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 
-const Wishlist = ({ open, onClose }) => {
+const Wishlist = ({ open, onClose, formatPrice }) => {
   const { items, removeFromWishlist, clearWishlist } = useWishlist();
   const { addToCart } = useCart();
 
@@ -137,7 +137,7 @@ const Wishlist = ({ open, onClose }) => {
                             color="primary"
                             className="font-bold"
                           >
-                            ₹{item.price.toLocaleString()}
+                            {formatPrice(item.price)}
                           </Typography>
                         </CardContent>
                         <ListItemSecondaryAction>

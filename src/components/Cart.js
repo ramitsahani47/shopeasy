@@ -22,7 +22,7 @@ import {
 import { useCart } from "../context/CartContext";
 import RazorpayPayment from "./RazorpayPayment";
 
-const Cart = ({ open, onClose }) => {
+const Cart = ({ open, onClose, formatPrice, onCheckoutSuccess }) => {
   const { items, removeFromCart, updateQuantity, getTotalPrice, clearCart } =
     useCart();
 
@@ -80,7 +80,7 @@ const Cart = ({ open, onClose }) => {
                       secondary={
                         <div>
                           <Typography variant="body2" color="text.secondary">
-                            ₹{item.price.toLocaleString()} each
+                            {formatPrice(item.price)} each
                           </Typography>
                           <div className="flex items-center mt-2">
                             <IconButton
@@ -121,7 +121,7 @@ const Cart = ({ open, onClose }) => {
                           variant="subtitle1"
                           className="font-semibold"
                         >
-                          ₹{(item.price * item.quantity).toLocaleString()}
+                          {formatPrice(item.price * item.quantity)}
                         </Typography>
                         <IconButton
                           edge="end"
@@ -142,7 +142,7 @@ const Cart = ({ open, onClose }) => {
               <Divider className="mb-4" />
               <div className="flex justify-between items-center mb-4">
                 <Typography variant="h6">
-                  Total: ₹{getTotalPrice().toLocaleString()}
+                  Total: {formatPrice(getTotalPrice())}
                 </Typography>
                 <Button
                   variant="outlined"
@@ -157,10 +157,12 @@ const Cart = ({ open, onClose }) => {
               <RazorpayPayment
                 amount={getTotalPrice() * 100} // Convert to paise
                 items={items}
-                onSuccess={() => {
+                onSuccess={(orderData) => {
                   clearCart();
                   onClose();
+                  onCheckoutSuccess(orderData);
                 }}
+                formatPrice={formatPrice}
               />
             </Box>
           </>

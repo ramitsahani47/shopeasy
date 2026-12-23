@@ -1,133 +1,162 @@
 import React, { useState, useEffect } from "react";
 import {
   Grid,
-  Card,
-  CardMedia,
-  CardContent,
-  CardActions,
   Typography,
   Button,
   Chip,
   Box,
   IconButton,
 } from "@mui/material";
-import { AddShoppingCart, Favorite, FavoriteBorder } from "@mui/icons-material";
+import {
+  AddShoppingCart,
+  Favorite,
+  FavoriteBorder,
+  Star,
+  StarBorder,
+  Visibility,
+} from "@mui/icons-material";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
-const products = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    price: 2999,
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400",
-    description: "High-quality wireless headphones with noise cancellation",
-    category: "Electronics",
-  },
-  {
-    id: 2,
-    name: "Smart Watch",
-    price: 8999,
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400",
-    description: "Advanced smartwatch with health monitoring features",
-    category: "Electronics",
-  },
-  {
-    id: 3,
-    name: "Running Shoes",
-    price: 4999,
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",
-    description: "Comfortable running shoes for all terrains",
-    category: "Sports",
-  },
-  {
-    id: 4,
-    name: "Coffee Maker",
-    price: 3499,
-    image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400",
-    description: "Automatic coffee maker for perfect brew every time",
-    category: "Home",
-  },
-  {
-    id: 5,
-    name: "Laptop Backpack",
-    price: 1999,
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400",
-    description: "Durable laptop backpack with multiple compartments",
-    category: "Accessories",
-  },
-  {
-    id: 6,
-    name: "Bluetooth Speaker",
-    price: 2499,
-    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400",
-    description: "Portable Bluetooth speaker with excellent sound quality",
-    category: "Electronics",
-  },
-];
-
-const ProductGrid = ({ searchQuery = "", selectedCategory = "All" }) => {
+const ProductGrid = ({
+  searchQuery = "",
+  selectedCategory = "All",
+  products = [],
+  onProductClick,
+  formatPrice,
+  darkMode = true,
+}) => {
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
-  const [filteredProducts, setFilteredProducts] = useState(products);
+  const [filteredProducts, setFilteredProducts] = useState([]);
 
   useEffect(() => {
     let filtered = products;
-
-    // Filter by category
     if (selectedCategory !== "All") {
-      filtered = filtered.filter(
-        (product) => product.category === selectedCategory
-      );
+      filtered = filtered.filter((p) => p.category === selectedCategory);
     }
-
-    // Filter by search query
     if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
       filtered = filtered.filter(
-        (product) =>
-          product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.description
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          product.category.toLowerCase().includes(searchQuery.toLowerCase())
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
       );
     }
-
     setFilteredProducts(filtered);
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, products]);
 
-  const handleAddToCart = (product) => {
-    addToCart(product);
+  const renderStars = (rating) =>
+    Array.from({ length: 5 }, (_, i) =>
+      i < Math.round(rating) ? (
+        <Star key={i} sx={{ fontSize: 14, color: "#fbbf24" }} />
+      ) : (
+        <StarBorder key={i} sx={{ fontSize: 14, color: darkMode ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)" }} />
+      )
+    );
+
+  const getCategoryGradient = (category) => {
+    const map = {
+      Electronics: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+      Sports: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+      Home: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
+      Accessories: "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)",
+      Fashion: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+      Books: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+      Beauty: "linear-gradient(135deg, #f77062 0%, #fe5196 100%)",
+      All: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    };
+    return map[category] || map["All"];
   };
 
-  const handleWishlistToggle = (product) => {
-    if (isInWishlist(product.id)) {
-      removeFromWishlist(product.id);
-    } else {
-      addToWishlist(product);
-    }
-  };
+  // Theme tokens
+  const t = darkMode
+    ? {
+        cardBg: "rgba(255,255,255,0.07)",
+        cardBorder: "rgba(255,255,255,0.12)",
+        cardHoverBg: "rgba(255,255,255,0.12)",
+        cardHoverBorder: "rgba(255,255,255,0.22)",
+        sectionTitleGrad: "linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%)",
+        countBg: "rgba(255,255,255,0.08)",
+        countBorder: "rgba(255,255,255,0.12)",
+        countColor: "rgba(255,255,255,0.6)",
+        emptyBg: "rgba(255,255,255,0.04)",
+        emptyBorder: "rgba(255,255,255,0.15)",
+        emptyTitle: "rgba(255,255,255,0.7)",
+        emptySubtitle: "rgba(255,255,255,0.4)",
+        productName: "white",
+        productDesc: "rgba(255,255,255,0.5)",
+        ratingCount: "rgba(255,255,255,0.5)",
+        wishlistBtnBg: "rgba(0,0,0,0.4)",
+        wishlistBtnBorder: "rgba(255,255,255,0.15)",
+        wishlistBtnColor: "rgba(255,255,255,0.7)",
+      }
+    : {
+        cardBg: "rgba(255,255,255,0.75)",
+        cardBorder: "rgba(79,70,229,0.15)",
+        cardHoverBg: "rgba(255,255,255,0.95)",
+        cardHoverBorder: "rgba(79,70,229,0.3)",
+        sectionTitleGrad: "linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)",
+        countBg: "rgba(79,70,229,0.08)",
+        countBorder: "rgba(79,70,229,0.15)",
+        countColor: "#4f46e5",
+        emptyBg: "rgba(255,255,255,0.6)",
+        emptyBorder: "rgba(79,70,229,0.2)",
+        emptyTitle: "#1e1b4b",
+        emptySubtitle: "rgba(30,27,75,0.5)",
+        productName: "#1e1b4b",
+        productDesc: "rgba(30,27,75,0.6)",
+        ratingCount: "rgba(30,27,75,0.5)",
+        wishlistBtnBg: "rgba(255,255,255,0.8)",
+        wishlistBtnBorder: "rgba(79,70,229,0.2)",
+        wishlistBtnColor: "#4f46e5",
+      };
 
   return (
-    <div className="mb-8">
-      <Box className="flex justify-between items-center mb-6">
-        <Typography variant="h4" component="h2" className="text-gray-800">
-          {selectedCategory === "All"
-            ? "All Products"
-            : `${selectedCategory} Products`}
+    <div className="mb-8 page-content">
+      {/* Section Header */}
+      <Box sx={{
+        display: "flex", justifyContent: "space-between", alignItems: "center",
+        mb: 4, pb: 2,
+        borderBottom: `1px solid ${darkMode ? "rgba(255,255,255,0.1)" : "rgba(79,70,229,0.15)"}`,
+      }}>
+        <Typography variant="h4" component="h2" sx={{
+          fontFamily: "'Inter', sans-serif", fontWeight: 800,
+          fontSize: { xs: "1.5rem", sm: "1.8rem" },
+          background: t.sectionTitleGrad,
+          WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+          letterSpacing: "-0.5px",
+        }}>
+          {selectedCategory === "All" ? "All Products" : `${selectedCategory} Products`}
         </Typography>
-        <Typography variant="body2" className="text-gray-600">
-          {filteredProducts.length} product
-          {filteredProducts.length !== 1 ? "s" : ""} found
-        </Typography>
+        <Box sx={{
+          background: t.countBg, border: `1px solid ${t.countBorder}`,
+          borderRadius: "20px", px: 2, py: 0.5,
+        }}>
+          <Typography variant="body2" sx={{
+            color: t.countColor, fontSize: "0.8rem",
+            fontFamily: "'Inter', sans-serif",
+          }}>
+            {filteredProducts.length} product{filteredProducts.length !== 1 ? "s" : ""} found
+          </Typography>
+        </Box>
       </Box>
 
+      {/* Empty State */}
       {filteredProducts.length === 0 ? (
-        <Box className="text-center py-12">
-          <Typography variant="h6" className="text-gray-500 mb-2">
+        <Box sx={{
+          textAlign: "center", py: 10,
+          background: t.emptyBg,
+          backdropFilter: "blur(16px)",
+          border: `1px dashed ${t.emptyBorder}`,
+          borderRadius: "20px",
+        }}>
+          <Typography variant="h2" sx={{ mb: 2 }}>🔍</Typography>
+          <Typography variant="h6" sx={{ color: t.emptyTitle, mb: 1, fontFamily: "'Inter', sans-serif" }}>
             No products found
           </Typography>
-          <Typography variant="body2" className="text-gray-400">
+          <Typography variant="body2" sx={{ color: t.emptySubtitle, fontFamily: "'Inter', sans-serif" }}>
             Try adjusting your search or category filter
           </Typography>
         </Box>
@@ -135,79 +164,171 @@ const ProductGrid = ({ searchQuery = "", selectedCategory = "All" }) => {
         <Grid container spacing={3}>
           {filteredProducts.map((product) => (
             <Grid item xs={12} sm={6} md={4} key={product.id}>
-              <Card className="h-full flex flex-col shadow-lg hover:shadow-xl transition-shadow duration-300">
-                <CardMedia
-                  component="img"
-                  height="200"
-                  image={product.image}
-                  alt={product.name}
+              <Box
+                sx={{
+                  borderRadius: "20px",
+                  overflow: "hidden",
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  position: "relative",
+                  background: t.cardBg,
+                  backdropFilter: "blur(16px)",
+                  WebkitBackdropFilter: "blur(16px)",
+                  border: `1px solid ${t.cardBorder}`,
+                  boxShadow: darkMode
+                    ? "0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)"
+                    : "0 8px 32px rgba(79,70,229,0.08), inset 0 1px 0 rgba(255,255,255,0.8)",
+                  transition: "all 0.35s cubic-bezier(0.25,0.46,0.45,0.94)",
+                  "&:hover": {
+                    background: t.cardHoverBg,
+                    borderColor: t.cardHoverBorder,
+                    boxShadow: darkMode
+                      ? "0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)"
+                      : "0 20px 60px rgba(79,70,229,0.15), inset 0 1px 0 rgba(255,255,255,0.9)",
+                    transform: "translateY(-6px)",
+                  },
+                }}
+              >
+                {/* Product Image */}
+                <Box
+                  onClick={() => onProductClick(product)}
                   sx={{
-                    height: 200,
-                    objectFit: "cover",
-                    width: "100%",
+                    cursor: "pointer", position: "relative", overflow: "hidden",
+                    "&:hover .overlay": { opacity: 1 },
+                    "&:hover img": { transform: "scale(1.07)" },
                   }}
-                />
-                <CardContent className="flex-grow">
-                  <div className="flex justify-between items-start mb-2">
-                    <Typography
-                      variant="h6"
-                      component="h3"
-                      className="font-semibold"
-                    >
+                >
+                  <Box
+                    component="img"
+                    src={product.image}
+                    alt={product.name}
+                    sx={{
+                      width: "100%", height: 200, objectFit: "cover", display: "block",
+                      transition: "transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94)",
+                    }}
+                  />
+                  {/* Hover Overlay */}
+                  <Box className="overlay" sx={{
+                    position: "absolute", inset: 0,
+                    background: "linear-gradient(135deg, rgba(102,126,234,0.55), rgba(118,75,162,0.55))",
+                    backdropFilter: "blur(4px)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    opacity: 0, transition: "opacity 0.3s ease",
+                  }}>
+                    <Box sx={{
+                      display: "flex", alignItems: "center", gap: 1,
+                      background: "rgba(255,255,255,0.15)",
+                      border: "1px solid rgba(255,255,255,0.3)",
+                      borderRadius: "10px", px: 2, py: 1,
+                      color: "white", fontSize: "0.85rem",
+                      fontFamily: "'Inter', sans-serif", fontWeight: 600,
+                    }}>
+                      <Visibility sx={{ fontSize: 18 }} />
+                      View Details
+                    </Box>
+                  </Box>
+
+                  {/* Wishlist button */}
+                  <IconButton
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      isInWishlist(product.id) ? removeFromWishlist(product.id) : addToWishlist(product);
+                    }}
+                    size="small"
+                    sx={{
+                      position: "absolute", top: 10, right: 10,
+                      background: t.wishlistBtnBg,
+                      backdropFilter: "blur(8px)",
+                      border: `1px solid ${t.wishlistBtnBorder}`,
+                      color: isInWishlist(product.id) ? "#f5576c" : t.wishlistBtnColor,
+                      width: 34, height: 34,
+                      transition: "all 0.25s",
+                      "&:hover": { background: "rgba(245,87,108,0.15)", color: "#f5576c", transform: "scale(1.1)" }
+                    }}
+                  >
+                    {isInWishlist(product.id) ? <Favorite sx={{ fontSize: 16 }} /> : <FavoriteBorder sx={{ fontSize: 16 }} />}
+                  </IconButton>
+                </Box>
+
+                {/* Card Content */}
+                <Box sx={{ p: 2.5, flexGrow: 1, display: "flex", flexDirection: "column", gap: 1.5 }}>
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
+                    <Typography variant="h6" sx={{
+                      fontFamily: "'Inter', sans-serif", fontWeight: 700,
+                      fontSize: "0.95rem", color: t.productName, lineHeight: 1.3, flex: 1,
+                    }}>
                       {product.name}
                     </Typography>
-                    <div className="flex items-center gap-2">
-                      <Chip
-                        label={product.category}
-                        size="small"
-                        color="primary"
-                        variant="outlined"
-                      />
-                      <IconButton
-                        onClick={() => handleWishlistToggle(product)}
-                        color={isInWishlist(product.id) ? "error" : "default"}
-                        size="small"
-                        title={
-                          isInWishlist(product.id)
-                            ? "Remove from wishlist"
-                            : "Add to wishlist"
-                        }
-                      >
-                        {isInWishlist(product.id) ? (
-                          <Favorite />
-                        ) : (
-                          <FavoriteBorder />
-                        )}
-                      </IconButton>
-                    </div>
-                  </div>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    className="mb-3"
-                  >
+                    <Chip
+                      label={product.category}
+                      size="small"
+                      sx={{
+                        fontSize: "0.65rem", fontWeight: 600,
+                        fontFamily: "'Inter', sans-serif",
+                        background: getCategoryGradient(product.category),
+                        color: "white", border: "none", height: 22,
+                        "& .MuiChip-label": { px: 1 }, flexShrink: 0,
+                      }}
+                    />
+                  </Box>
+
+                  {/* Stars */}
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                    <Box sx={{ display: "flex" }}>{renderStars(product.rating || 0)}</Box>
+                    <Typography variant="caption" sx={{
+                      color: t.ratingCount, fontSize: "0.7rem",
+                      fontFamily: "'Inter', sans-serif",
+                    }}>
+                      {product.rating?.toFixed(1)} ({product.reviewCount || 0})
+                    </Typography>
+                  </Box>
+
+                  {/* Description */}
+                  <Typography variant="body2" sx={{
+                    color: t.productDesc, fontSize: "0.8rem",
+                    fontFamily: "'Inter', sans-serif", lineHeight: 1.6,
+                    display: "-webkit-box", WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical", overflow: "hidden", flexGrow: 1,
+                  }}>
                     {product.description}
                   </Typography>
-                  <Typography
-                    variant="h6"
-                    color="primary"
-                    className="font-bold"
-                  >
-                    ₹{product.price.toLocaleString()}
-                  </Typography>
-                </CardContent>
-                <CardActions className="p-4">
-                  <Button
-                    variant="contained"
-                    startIcon={<AddShoppingCart />}
-                    onClick={() => handleAddToCart(product)}
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    size="large"
-                  >
-                    Add to Cart
-                  </Button>
-                </CardActions>
-              </Card>
+
+                  {/* Price + Add to Cart */}
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: "auto" }}>
+                    <Typography variant="h6" sx={{
+                      fontFamily: "'Inter', sans-serif", fontWeight: 800, fontSize: "1.15rem",
+                      background: "linear-gradient(135deg, #667eea, #f093fb)",
+                      WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+                    }}>
+                      {formatPrice(product.price)}
+                    </Typography>
+                    <Button
+                      variant="contained"
+                      size="small"
+                      startIcon={<AddShoppingCart sx={{ fontSize: 16 }} />}
+                      onClick={() => addToCart(product)}
+                      sx={{
+                        fontFamily: "'Inter', sans-serif", fontWeight: 700,
+                        fontSize: "0.75rem", borderRadius: "10px",
+                        px: 2, py: 0.8,
+                        background: "linear-gradient(135deg, #667eea, #764ba2)",
+                        boxShadow: "0 4px 15px rgba(102,126,234,0.4)",
+                        textTransform: "none", letterSpacing: "0",
+                        border: "1px solid rgba(255,255,255,0.15)",
+                        transition: "all 0.25s",
+                        "&:hover": {
+                          background: "linear-gradient(135deg, #5a6fd6, #6a3d9a)",
+                          boxShadow: "0 6px 20px rgba(102,126,234,0.6)",
+                          transform: "translateY(-2px)",
+                        }
+                      }}
+                    >
+                      Add to Cart
+                    </Button>
+                  </Box>
+                </Box>
+              </Box>
             </Grid>
           ))}
         </Grid>

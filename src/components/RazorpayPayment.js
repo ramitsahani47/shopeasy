@@ -21,7 +21,7 @@ import {
   AccountBalance as BankIcon,
 } from "@mui/icons-material";
 
-const RazorpayPayment = ({ amount, items, onSuccess }) => {
+const RazorpayPayment = ({ amount, items, onSuccess, formatPrice }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
@@ -102,12 +102,16 @@ const RazorpayPayment = ({ amount, items, onSuccess }) => {
       };
 
       console.log("Payment successful:", mockResponse);
+      const orderData = {
+        orderId: mockResponse.razorpay_order_id,
+        paymentId: mockResponse.razorpay_payment_id,
+        method: method.name,
+        amount: amount / 100,
+        items: [...items],
+        date: new Date().toISOString(),
+      };
       setLoading(false);
-      onSuccess();
-      alert(`Payment successful via ${method.name}! 
-Order ID: ${mockResponse.razorpay_order_id}
-Payment ID: ${mockResponse.razorpay_payment_id}
-Amount: ₹${(amount / 100).toLocaleString()}`);
+      onSuccess(orderData);
     } catch (err) {
       console.error("Payment error:", err);
       setError("Payment failed. Please try again.");
@@ -140,7 +144,7 @@ Amount: ₹${(amount / 100).toLocaleString()}`);
       >
         {loading
           ? `Processing via ${selectedMethod}...`
-          : `Pay ₹${(amount / 100).toLocaleString()}`}
+          : `Pay ${formatPrice ? formatPrice(amount / 100) : `₹${(amount / 100).toLocaleString()}`}`}
       </Button>
 
       <div className="mt-2 text-center">
@@ -161,7 +165,7 @@ Amount: ₹${(amount / 100).toLocaleString()}`);
             Choose Payment Method
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Amount: ₹{(amount / 100).toLocaleString()}
+            Amount: {formatPrice ? formatPrice(amount / 100) : `₹${(amount / 100).toLocaleString()}`}
           </Typography>
         </DialogTitle>
 
